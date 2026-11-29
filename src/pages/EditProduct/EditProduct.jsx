@@ -23,7 +23,7 @@ const EditProduct = () => {
     price: "",
     description: "",
     image: "",
-    discount: "",
+    discount: "", // stores EGP discount amount in the UI; converted to % on save
     category: "",
     subcategory: "",
   });
@@ -56,7 +56,10 @@ const EditProduct = () => {
             price: data.price !== undefined ? data.price : "",
             description: data.description || "",
             image: data.image || "",
-            discount: data.discount !== undefined ? data.discount : "",
+            // Convert stored discount% → EGP amount for the admin UI
+            discount: (data.discount && data.price)
+              ? parseFloat(((data.discount / 100) * data.price).toFixed(2))
+              : "",
             category: isOfficial ? existingCategory : "",
             subcategory: existingSubcategory || "",
           });
@@ -129,6 +132,24 @@ const EditProduct = () => {
       return;
     }
 
+    const price = Number(form.price) || 0;
+    const discountAmt = Number(form.discount) || 0;
+
+    // Validate discount amount
+    if (discountAmt < 0) {
+      toast.warning("مبلغ الخصم لا يمكن أن يكون سالباً");
+      return;
+    }
+    if (discountAmt > price && price > 0) {
+      toast.warning("مبلغ الخصم لا يمكن أن يتجاوز سعر المنتج");
+      return;
+    }
+
+    // Convert EGP discount amount → percentage for storage
+    const discountPct = price > 0 && discountAmt > 0
+      ? parseFloat(((discountAmt / price) * 100).toFixed(4))
+      : 0;
+
     // Sanitize and validate options if enabled
     let sanitizedOptions = [];
 
@@ -188,7 +209,7 @@ const EditProduct = () => {
         image: form.image.trim(),
         category: form.category.trim(),
         subcategory: trimmedSubcategory,
-        discount: Number(form.discount) || 0,
+        discount: discountPct,
         options: sanitizedOptions,
         searchKeywords: generateKeywords(
           form.name,
@@ -305,16 +326,22 @@ const EditProduct = () => {
             required
           />
 
-          <label htmlFor="discount">نسبة الخصم % (اختياري)</label>
+          <label htmlFor="discount">مبلغ الخصم بالجنيه (اختياري)</label>
           <input
             name="discount"
-            placeholder="نسبة الخصم % (اختياري)"
+            placeholder="مبلغ الخصم بالجنيه (اختياري)"
             type="number"
             min="0"
-            max="100"
+            step="any"
             value={form.discount}
             onChange={handleChange}
           />
+          {/* 🔢 Live discounted price preview */}
+          {Number(form.price) > 0 && Number(form.discount) > 0 && (
+            <p style={{ fontSize: "13px", color: "#16a34a", margin: "-6px 0 8px", fontWeight: 600 }}>
+              ✅ السعر بعد الخصم: {Math.max(0, Number(form.price) - Number(form.discount)).toFixed(0)} جنيه
+            </p>
+          )}
 
           {/* Required Category Dropdown */}
 

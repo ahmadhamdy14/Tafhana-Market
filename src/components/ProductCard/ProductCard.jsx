@@ -43,6 +43,9 @@ export default function ProductCard({
   // 🙈 Hide price if product price is 0
   const hasPrice = (Number(product.price) || 0) > 0 || optionsExtraPrice > 0;
 
+  // 🏷️ Discount amount in EGP (shown on badge instead of %)
+  const discountAmountEGP = Math.round(currentBasePrice * (product.discount || 0) / 100);
+
   // 🔍 Check if all required groups are satisfied
   const areRequiredSelected = !hasOptions
     ? true
@@ -114,17 +117,19 @@ export default function ProductCard({
         {isFavorite(product.id) ? "❤️" : "🤍"}
       </button>
  */}
-      {/* 🖼 Product Image */}
-      <img src={product.image} alt={product.name} loading="lazy" />
+      {/* 🖼 Product Image with discount badge overlay */}
+      <div className="product-card-img-wrapper">
+        <img src={product.image} alt={product.name} loading="lazy" />
+        {hasPrice && product.discount > 0 && discountAmountEGP > 0 && (
+          <span className="discount-badge">وفر {discountAmountEGP} ج</span>
+        )}
+      </div>
 
       {/* 📄 Card Body */}
       <div className="card-body">
 
         <div className="card-title-row">
           <h3>{product.name}</h3>
-          {hasPrice && product.discount > 0 && (
-            <span className="badge">خصم {product.discount}%</span>
-          )}
         </div>
 
         {product.subcategory && (
