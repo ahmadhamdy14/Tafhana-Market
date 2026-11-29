@@ -36,9 +36,12 @@ const AppRoutes = () => {
           <Route path="/medical" element={<MedicalServices />} />
 
           {/* 🔐 Protected Routes */}
-          <Route path="/cart" element={<ProtectedRoute> <Cart /> </ProtectedRoute>} />
+          {/* 🛒 Cart & Order Routes — accessible to guests and logged-in users */}
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/order-success/:id" element={<OrderSuccess />} />
+
+          {/* 🔐 Protected Routes — require login */}
           <Route path="/favorites" element={<ProtectedRoute> <Favorites /> </ProtectedRoute>} />
-          <Route path="/order-success/:id" element={<ProtectedRoute> <OrderSuccess /> </ProtectedRoute>} />
           <Route path="/my-orders" element={<ProtectedRoute> <MyOrders /> </ProtectedRoute>} />
 
           {/* 🌐 Public Auth Routes */}

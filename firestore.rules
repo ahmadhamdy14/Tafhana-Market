@@ -61,12 +61,20 @@ service cloud.firestore {
     }
 
     // 🛒 Orders collection
-    // - Users can read only their own orders; admins can read all orders
-    // - Authenticated users can place orders (including editors and regular users)
+    // - Authenticated users can read their own orders; admins can read all orders
+    // - Authenticated users OR validated guest users can place orders
+    // - Guest orders are identified by userId == "guest" and must pass field validation
     // - Updating and deleting orders is strictly restricted to admins
     match /orders/{orderId} {
       allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if isAuthenticated();
+      allow create: if isAuthenticated() ||
+        (
+          request.auth == null &&
+          request.resource.data.userId == "guest" &&
+          request.resource.data.status == "pending" &&
+          request.resource.data.items.size() > 0 &&
+          request.resource.data.keys().hasAll(['userId', 'customer', 'items', 'totalPrice', 'paymentMethod', 'status', 'createdAt'])
+        );
       allow update, delete: if isAdmin();
     }
 

@@ -117,7 +117,7 @@ const Cart = () => {
       }));
 
       const orderId = await createOrder({
-        userId: user.uid,
+        userId: user?.uid || "guest",
         customer: {
           firstName: form.firstName,
           lastName: form.lastName,
@@ -304,7 +304,7 @@ const Cart = () => {
                   <input
                     type="text"
                     name="firstName"
-                    placeholder="الاسم الاول"
+                    placeholder="الاسم "
                     value={form.firstName}
                     onChange={handleChange}
                     required
@@ -315,7 +315,7 @@ const Cart = () => {
                     placeholder="الاسم الاخير"
                     value={form.lastName}
                     onChange={handleChange}
-                    required
+                    style={{ display: "none" }}
                   />
                 </div>
 
@@ -325,7 +325,7 @@ const Cart = () => {
                   placeholder="البريد الالكتروني"
                   value={form.email}
                   onChange={handleChange}
-                  required
+                  style={{ display: "none" }}
                 />
 
                 <input
@@ -337,16 +337,6 @@ const Cart = () => {
                   required
                 />
 
-                <input
-                  type="text"
-                  name="shopName"
-                  placeholder=" لو عايز تشتري من محل معين اكتبه هنا 🏪"
-                  value={form.shopName}
-                  onChange={handleChange}
-                />
-                <p style={{ color: "red", fontSize: "16px" }}>
-                  ملحوظة : في حاله اختيار محل معين قد يؤثر على سعر المنتج
-                </p>
                 <input
                   type="text"
                   name="address"
@@ -361,6 +351,16 @@ const Cart = () => {
                   style={addressError ? { borderColor: "#ef4444" } : {}}
                   required
                 />
+                <input
+                  type="text"
+                  name="shopName"
+                  placeholder=" لو عايز تشتري من محل معين اكتبه هنا 🏪"
+                  value={form.shopName}
+                  onChange={handleChange}
+                />
+                <p style={{ color: "red", fontSize: "16px" }}>
+                  ملحوظة : في حاله اختيار محل معين قد يؤثر على سعر المنتج
+                </p>
                 {addressError && (
                   <span
                     style={{
