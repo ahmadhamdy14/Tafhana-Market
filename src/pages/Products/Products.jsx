@@ -7,6 +7,7 @@ import { deleteProduct } from "../../services/productService";
 import { useProductsPagination } from "../../hooks/useProductsPagination";
 import { useProductsSearch } from "../../hooks/useProductsSearch";
 import { CATEGORIES, GROCERY_SUBCATEGORIES, getCategoryBySlug, getSubcategoryBySlug } from "../../constants/categories";
+import { WHATSAPP_ENABLED } from "../../constants/whatsapp";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import "./Products.css";
 
@@ -383,21 +384,25 @@ const Products = () => {
                         ? `لم نجد منتجات تطابق "${search}"`
                         : `لا توجد منتجات في هذا القسم حالياً`}
                     </h3>
-                    <p className="search-empty-desc">
-                      هل تريد طلب هذا المنتج أو الاستفسار عنه؟ كلمنا عبر واتساب وسنوفر لك فوراً!
-                    </p>
-                    <a
-                      href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                        search.trim()
-                          ? `مرحبا، أبحث عن المنتج "${search}" في تفهنا ماركت هل هو متوفر؟`
-                          : `مرحبا، أود الاستفسار عن منتجات قسم ${subcategoryFilter || categoryFilter || "المتجر"}`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="search-wa-btn"
-                    >
-                      💬 اطلب المنتج عبر واتساب
-                    </a>
+                    {WHATSAPP_ENABLED && (
+                      <>
+                        <p className="search-empty-desc">
+                          هل تريد طلب هذا المنتج أو الاستفسار عنه؟ كلمنا عبر واتساب وسنوفر لك فوراً!
+                        </p>
+                        <a
+                          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                            search.trim()
+                              ? `مرحبا، أبحث عن المنتج "${search}" في تفهنا ماركت هل هو متوفر؟`
+                              : `مرحبا، أود الاستفسار عن منتجات قسم ${subcategoryFilter || categoryFilter || "المتجر"}`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="search-wa-btn"
+                        >
+                          💬 اطلب المنتج عبر واتساب
+                        </a>
+                      </>
+                    )}
                   </div>
                 )}
               </>
@@ -412,7 +417,7 @@ const Products = () => {
                 <span>جاري تحميل المنتجات...</span>
               </div>
             )}
-            {!hasMore && products.length > 0 && (
+            {WHATSAPP_ENABLED && !hasMore && products.length > 0 && (
               <div className="no-more-products">
                 <a
                   href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(

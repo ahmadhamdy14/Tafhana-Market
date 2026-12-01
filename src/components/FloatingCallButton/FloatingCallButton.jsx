@@ -1,5 +1,6 @@
 import { useLocation } from "react-router-dom";
 import { FaWhatsapp } from "react-icons/fa";
+import { WHATSAPP_ENABLED } from "../../constants/whatsapp";
 import "./FloatingCallButton.css";
 
 const WHATSAPP_NUMBER = "201104152249";
@@ -25,7 +26,7 @@ export default function FloatingCallButton() {
     pathname.startsWith("/add-product") ||
     pathname.startsWith("/edit-product");
 
-  if (isExcludedRoute) {
+  if (!WHATSAPP_ENABLED || isExcludedRoute) {
     return null;
   }
 
