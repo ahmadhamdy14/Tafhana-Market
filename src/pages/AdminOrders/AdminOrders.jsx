@@ -113,6 +113,7 @@ const AdminOrders = () => {
                 <th>المجموع</th>
                 <th>طريقة الدفع</th>
                 <th>التاريخ</th>
+                <th>الوقت</th>
                 <th>حالة الطلب</th>
                 <th>تفاصيل</th>
               </tr>
@@ -143,6 +144,11 @@ const AdminOrders = () => {
                       })()}
                     </td>
                     <td>{formatDate(order.createdAt)}</td>
+                    <td>
+                      {order.createdAt?.toDate
+                        ? order.createdAt.toDate().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+                        : "—"}
+                    </td>
                     <td>
                       <select
                         className="status-select"
@@ -212,6 +218,7 @@ const AdminOrders = () => {
                 );
               })()}
               <span className="modal-date">📅 {formatDate(selected.createdAt)}</span>
+              <span className="modal-date">⏰ {selected.createdAt?.toDate ? selected.createdAt.toDate().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : "—"}</span>
             </div>
 
             {/* Customer info */}
