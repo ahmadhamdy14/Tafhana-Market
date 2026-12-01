@@ -2,7 +2,6 @@ import { useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { CATEGORIES } from "../../constants/categories";
-import { WHATSAPP_ENABLED } from "../../constants/whatsapp";
 import PoultryNotice from "../../components/PoultryNotice/PoultryNotice";
 import "./StoreCategories.css";
 
@@ -134,25 +133,23 @@ export default function StoreCategories() {
       </section>
 
       {/* 💬 Help & Contact Banner */}
-      {WHATSAPP_ENABLED && (
-        <section className="store-help-banner">
-          <div className="help-content">
-            <div className="help-icon">💬</div>
-            <div className="help-text">
-              <h3>لم تجد ما تبحث عنه؟</h3>
-              <p>يمكنك التواصل معنا مباشرة عبر واتساب لطلب أي منتج أو الاستفسار عن التوصيل والأسعار</p>
-            </div>
+      <section className="store-help-banner">
+        <div className="help-content">
+          <div className="help-icon">💬</div>
+          <div className="help-text">
+            <h3>لم تجد ما تبحث عنه؟</h3>
+            <p>يمكنك التواصل معنا مباشرة عبر واتساب لطلب أي منتج أو الاستفسار عن التوصيل والأسعار</p>
           </div>
-          <a
-            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("مرحباً، أود الاستفسار عن منتجات تفهنا ماركت")}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="help-wa-btn"
-          >
-            تواصل عبر واتساب 🟢
-          </a>
-        </section>
-      )}
+        </div>
+        <a
+          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("مرحباً، أود الاستفسار عن منتجات تفهنا ماركت")}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="help-wa-btn"
+        >
+          تواصل عبر واتساب 🟢
+        </a>
+      </section>
     </div>
   );
 }

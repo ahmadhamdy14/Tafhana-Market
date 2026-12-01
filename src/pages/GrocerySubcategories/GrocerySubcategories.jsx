@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { GROCERY_SUBCATEGORIES } from "../../constants/categories";
-import { WHATSAPP_ENABLED } from "../../constants/whatsapp";
 import "./GrocerySubcategories.css";
 
 const WHATSAPP_NUMBER = "201104152249";
@@ -75,25 +74,23 @@ export default function GrocerySubcategories() {
       </section>
 
       {/* 💬 Help & Contact Banner */}
-      {WHATSAPP_ENABLED && (
-        <section className="grocery-help-banner">
-          <div className="grocery-help-content">
-            <div className="grocery-help-icon">💬</div>
-            <div className="grocery-help-text">
-              <h3>لم تجد ما تبحث عنه في البقالة؟</h3>
-              <p>يمكنك التواصل معنا مباشرة عبر واتساب لطلب أي منتج أو الاستفسار عن التوصيل والأسعار</p>
-            </div>
+      <section className="grocery-help-banner">
+        <div className="grocery-help-content">
+          <div className="grocery-help-icon">💬</div>
+          <div className="grocery-help-text">
+            <h3>لم تجد ما تبحث عنه في البقالة؟</h3>
+            <p>يمكنك التواصل معنا مباشرة عبر واتساب لطلب أي منتج أو الاستفسار عن التوصيل والأسعار</p>
           </div>
-          <a
-            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("مرحباً، أود الاستفسار عن منتجات البقالة في تفهنا ماركت")}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="grocery-wa-btn"
-          >
-            تواصل عبر واتساب 🟢
-          </a>
-        </section>
-      )}
+        </div>
+        <a
+          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("مرحباً، أود الاستفسار عن منتجات البقالة في تفهنا ماركت")}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="grocery-wa-btn"
+        >
+          تواصل عبر واتساب 🟢
+        </a>
+      </section>
     </div>
   );
 }

@@ -2,7 +2,6 @@ import { useContext, useState } from "react";
 import { CartContext } from "../../context/CartContext";
 import { AuthContext } from "../../context/AuthContext";
 import { createOrder } from "../../services/orderService";
-import { WHATSAPP_ENABLED } from "../../constants/whatsapp";
 import "./Cart.css";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -133,10 +132,8 @@ const Cart = () => {
       });
 
       // ✅ Open WhatsApp with full order details
-      if (WHATSAPP_ENABLED) {
-        const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(items)}`;
-        window.open(waUrl, "_blank");
-      }
+      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${buildWhatsAppMessage(items)}`;
+      window.open(waUrl, "_blank");
 
       clearCart();
       navigate(`/order-success/${orderId}`);
