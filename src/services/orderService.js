@@ -117,15 +117,41 @@ export const deleteOldOrders = async (orders) => {
 };
 
 /**
- * Listen to the count of pending orders (for admin badge).
+ * Listen to the count of pending orders (for admin badge) and optionally notify
+ * when newly created pending orders arrive in real time after the initial load.
  */
-export const listenToPendingOrdersCount = (callback) => {
+export const listenToPendingOrdersCount = (callback, onNewOrder) => {
   const q = query(
     collection(db, ORDERS_COLLECTION),
     where("status", "==", "pending")
   );
+  let isInitialSnapshot = true;
+  const listenerStartMs = Date.now();
+  const seenOrderIds = new Set();
+
   return onSnapshot(q, (snapshot) => {
     callback(snapshot.docs.length);
+
+    if (isInitialSnapshot) {
+      isInitialSnapshot = false;
+      snapshot.docs.forEach((d) => seenOrderIds.add(d.id));
+      return;
+    }
+
+    if (typeof onNewOrder === "function") {
+      for (const change of snapshot.docChanges()) {
+        if (change.type === "added" && !seenOrderIds.has(change.doc.id)) {
+          seenOrderIds.add(change.doc.id);
+          const data = change.doc.data();
+          const createdAtMs = data.createdAt?.toMillis ? data.createdAt.toMillis() : null;
+          // Ignore old orders whose status was toggled back to "pending"
+          if (createdAtMs !== null && createdAtMs < listenerStartMs - 60_000) {
+            continue;
+          }
+          onNewOrder({ id: change.doc.id, ...data });
+        }
+      }
+    }
   });
 };
 

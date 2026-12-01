@@ -7,6 +7,8 @@ import { CartContext } from "../../context/CartContext";
 import { FavoritesContext } from "../../context/FavoritesContext";
 import { auth } from "../../firebase";
 import { signOut } from "firebase/auth";
+import { toast } from "react-toastify";
+import { initAdminOrderAlertAudio, playNewOrderAlertSound } from "../../utils/orderAlertAudio";
 import InstallButton from "../InstallButton/InstallButton";
 import "./Header.css";
 
@@ -21,14 +23,81 @@ const Header = () => {
   const navigate = useNavigate();
   const headerRef = useRef(null);
 
+  const alertedOrderIdsRef = useRef(new Set());
+
   useEffect(() => {
-    if (userData?.role === "admin") {
-      const unsubscribe = listenToPendingOrdersCount((count) => {
-        setPendingOrdersCount(count);
-      });
-      return () => unsubscribe();
+    if (!user || userData?.role !== "admin") {
+      alertedOrderIdsRef.current.clear();
+      return;
     }
-  }, [userData?.role]);
+
+    const cleanupAudio = initAdminOrderAlertAudio();
+
+    const unsubscribe = listenToPendingOrdersCount(
+      (count) => {
+        setPendingOrdersCount(count);
+      },
+      (newOrder) => {
+        if (!newOrder?.id || alertedOrderIdsRef.current.has(newOrder.id)) {
+          return;
+        }
+        alertedOrderIdsRef.current.add(newOrder.id);
+
+        playNewOrderAlertSound();
+
+        const shortId = newOrder.id.slice(0, 8).toUpperCase();
+        const customerName = `${newOrder.customer?.firstName || ""} ${newOrder.customer?.lastName || ""}`.trim();
+
+        toast.info(
+          <div
+            dir="rtl"
+            style={{ display: "flex", flexDirection: "column", gap: "6px", cursor: "pointer" }}
+          >
+            <strong> عندك طلب جديد 🔔 </strong>
+            <span style={{ fontSize: "13px" }}>
+
+              {customerName ? ` ${customerName}` : ""}
+            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                toast.dismiss(`new-order-${newOrder.id}`);
+                setOpen(false);
+                navigate("/admin/orders");
+              }}
+              style={{
+                alignSelf: "flex-start",
+                background: "#16a34a",
+                color: "#fff",
+                border: "none",
+                borderRadius: "6px",
+                padding: "4px 10px",
+                fontSize: "12px",
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              عرض الطلبات
+            </button>
+          </div>,
+          {
+            toastId: `new-order-${newOrder.id}`,
+            autoClose: 10000,
+            onClick: () => {
+              setOpen(false);
+              navigate("/admin/orders");
+            },
+          }
+        );
+      }
+    );
+
+    return () => {
+      unsubscribe();
+      cleanupAudio();
+    };
+  }, [user, userData?.role, navigate]);
 
   // 📱 Close mobile menu when clicking/tapping outside
   useEffect(() => {
@@ -51,6 +120,7 @@ const Header = () => {
 
   const handleLogout = async () => {
     setOpen(false);
+    setPendingOrdersCount(0);
     await signOut(auth);
     clearCart();
     navigate("/login");
