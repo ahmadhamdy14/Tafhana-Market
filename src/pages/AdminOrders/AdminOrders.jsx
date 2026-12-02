@@ -123,7 +123,7 @@ const AdminOrders = () => {
                 const sc = getStatusInfo(order.status);
                 return (
                   <tr key={order.id}>
-                    <td>{index + 1}</td>
+                    <td>{orders.length - index}</td>
                     <td>
                       {order.customer?.firstName} {order.customer?.lastName}
                       <br />

@@ -2,7 +2,7 @@ import { useLocation } from "react-router-dom";
 import { FaWhatsapp } from "react-icons/fa";
 import "./FloatingCallButton.css";
 
-const WHATSAPP_NUMBER = "01116068856";
+const WHATSAPP_NUMBER = "201104152249";
 const WHATSAPP_MSG = encodeURIComponent("مرحباً، عايز أعمل أوردر 🛒");
 const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MSG}`;
 
@@ -40,7 +40,7 @@ export default function FloatingCallButton() {
       title="اطلب عبر واتساب"
       id="floating-call-button"
     >
-      {/*  <div className="floating-call-btn__icon-wrapper">
+      <div className="floating-call-btn__icon-wrapper">
         <FaWhatsapp className="floating-call-btn__icon" aria-hidden="true" />
         <span className="floating-call-btn__pulse" aria-hidden="true" />
       </div>
@@ -50,7 +50,7 @@ export default function FloatingCallButton() {
         <span className="floating-call-btn__subtitle">
           <span className="floating-call-btn__action">اطلب أوردرك دلوقتي</span>
         </span>
-      </div> */}
+      </div>
     </a>
   );
 }
