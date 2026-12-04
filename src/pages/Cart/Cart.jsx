@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import { CartContext } from "../../context/CartContext";
 import { AuthContext } from "../../context/AuthContext";
 import { createOrder } from "../../services/orderService";
+import { HIDE_PRICES } from "../../constants/featureFlags";
 import "./Cart.css";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -52,37 +53,37 @@ const Cart = () => {
   ];
 
   const buildWhatsAppMessage = (items) => {
-    const payLabel = PAYMENT_OPTIONS.find(p => p.value === form.paymentMethod)?.label || form.paymentMethod;
+    const payLabel =
+      PAYMENT_OPTIONS.find(p => p.value === form.paymentMethod)?.label ||
+      form.paymentMethod;
+
     let msg = `🛒 *طلب جديد* 🎉\n`;
     msg += `━━━━━━━━━━━━━━━\n`;
     msg += `👤 الاسم: ${form.firstName} ${form.lastName}\n`;
     msg += `📞 الهاتف: ${form.phone}\n`;
+
     if (form.shopName && form.shopName.trim()) {
       msg += `🏪 : ${form.shopName.trim()}\n`;
     }
+
     msg += `📍 العنوان: ${form.address}\n`;
     msg += `💳 طريقة الدفع: ${payLabel}\n`;
     msg += `━━━━━━━━━━━━━━━\n`;
     msg += `📦 *المنتجات:*\n`;
 
-    items.forEach((item, i) => {
-      msg += `\n${i + 1}. ${item.name}\n`;
-      if (item.selectedOptions && Object.keys(item.selectedOptions).length > 0) {
+    items.forEach((item) => {
+      msg += `\n${item.qty} ${item.name}\n`;
+
+      if (
+        item.selectedOptions &&
+        Object.keys(item.selectedOptions).length > 0
+      ) {
         const optsText = Object.entries(item.selectedOptions)
-          .map(([g, v]) => {
-            const grp = Array.isArray(item.options) ? item.options.find((o) => o.name === g) : null;
-            const choiceObj = grp?.choices?.find(
-              (c) => (typeof c === "object" && c !== null ? c.name : c) === v
-            );
-            const extra = Number(choiceObj?.price) || 0;
-            return extra > 0 ? `${g}: ${v} (+${extra} ج)` : `${g}: ${v}`;
-          })
+          .map(([g, v]) => `${g}: ${v}`)
           .join(" | ");
+
         msg += `   الخيارات: (${optsText})\n`;
       }
-      msg += `   الكمية: ${item.qty}\n`;
-      const itemFinalPrice = item.price - (item.price * (item.discount || 0)) / 100;
-      msg += `   السعر: ${(itemFinalPrice * item.qty).toFixed(0)} جنيه\n`;
     });
 
     msg += `━━━━━━━━━━━━━━━\n`;
@@ -192,7 +193,7 @@ const Cart = () => {
                             <span key={group} className="cart-option-badge">
                               <span className="cart-option-group-label">{group}:</span>
                               <strong className="cart-option-val">{val}</strong>
-                              {extra > 0 && (
+                              {!HIDE_PRICES && extra > 0 && (
                                 <span className="cart-option-extra-pill">(+{extra} ج)</span>
                               )}
                             </span>
@@ -201,7 +202,7 @@ const Cart = () => {
                       </div>
                     )}
 
-                    <p>{finalPrice.toFixed(0)} EGP</p>
+                    {!HIDE_PRICES && <p>{finalPrice.toFixed(0)} EGP</p>}
 
                     <div className="qty-box">
                       <button onClick={() => decreaseQty(itemIdentifier)}>-</button>
@@ -228,20 +229,24 @@ const Cart = () => {
           <div className="cart-summary">
             <h2>ملخص الطلب</h2>
 
-            <div className="summary-row">
-              <span>سعر الطلب</span>
-              <span>{subtotal.toFixed(0)} EGP</span>
-            </div>
+            {!HIDE_PRICES && (
+              <>
+                <div className="summary-row">
+                  <span>سعر الطلب</span>
+                  <span>{subtotal.toFixed(0)} EGP</span>
+                </div>
 
-            <div className="summary-row">
-              <span> سعر التوصيل 🚚</span>
-              <span>10 EGP</span>
-            </div>
+                <div className="summary-row">
+                  <span> سعر التوصيل 🚚</span>
+                  <span>10 EGP</span>
+                </div>
 
-            <div className="summary-row total-row">
-              <span>الاجمالي</span>
-              <span>{total.toFixed(0)} EGP</span>
-            </div>
+                <div className="summary-row total-row">
+                  <span>الاجمالي</span>
+                  <span>{total.toFixed(0)} EGP</span>
+                </div>
+              </>
+            )}
 
             {!showForm ? (
               <button

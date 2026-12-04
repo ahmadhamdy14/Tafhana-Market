@@ -2,6 +2,7 @@ import { useEffect, useState, useContext } from "react";
 import { Link } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { getUserOrders, deleteOldOrders } from "../../services/orderService";
+import { HIDE_PRICES } from "../../constants/featureFlags";
 import "./MyOrders.css";
 
 const STATUS_STYLES = {
@@ -130,7 +131,7 @@ const MyOrders = () => {
                               return (
                                 <span key={g} className="my-order-option-badge">
                                   {g}: <strong>{v}</strong>
-                                  {extra > 0 && (
+                                  {!HIDE_PRICES && extra > 0 && (
                                     <small style={{ marginRight: "4px", color: "#10b981", fontWeight: "700" }}>
                                       (+{extra} ج)
                                     </small>
@@ -142,19 +143,23 @@ const MyOrders = () => {
                         )}
                         <span className="my-order-item-qty">x{item.qty}</span>
                       </div>
-                      <span className="my-order-item-price">
-                        {finalPrice.toFixed(0)} EGP
-                      </span>
+                      {!HIDE_PRICES && (
+                        <span className="my-order-item-price">
+                          {finalPrice.toFixed(0)} EGP
+                        </span>
+                      )}
                     </div>
                   );
                 })}
               </div>
 
               {/* 💰 Total */}
-              <div className="my-order-footer">
-                <span className="my-order-total-label">الاجمالي</span>
-                <span className="my-order-total">{order.totalPrice?.toFixed(0)} EGP</span>
-              </div>
+              {!HIDE_PRICES && (
+                <div className="my-order-footer">
+                  <span className="my-order-total-label">الاجمالي</span>
+                  <span className="my-order-total">{order.totalPrice?.toFixed(0)} EGP</span>
+                </div>
+              )}
 
             </div>
           );

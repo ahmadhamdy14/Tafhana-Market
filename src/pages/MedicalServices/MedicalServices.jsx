@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { db } from "../../firebase";
 import { AuthContext } from "../../context/AuthContext";
 import { createOrder } from "../../services/orderService";
+import { HIDE_PRICES } from "../../constants/featureFlags";
 import {
   collection,
   getDocs,
@@ -33,20 +34,7 @@ const DEFAULT_DOCTORS = [
     fee: "150 EGP",
     image: "/doctors/dr-ahmed.png",
   },
-  {
-    name: "د. سارة المنشاوي",
-    specialty: "أخصائية أطفال وحديثي الولادة",
-    hours: "السبت إلى الأربعاء من 12 ظهراً إلى 5 مساءً",
-    fee: "180 EGP",
-    image: "/doctors/dr-sarah.png",
-  },
-  {
-    name: "د. محمود عبد العزيز",
-    specialty: "استشاري طب وجراحة العظام",
-    hours: "الأحد والثلاثاء والخميس من 6 مساءً إلى 10 مساءً",
-    fee: "200 EGP",
-    image: "/doctors/dr-mahmoud.png",
-  },
+
 ];
 
 export default function MedicalServices() {
@@ -126,17 +114,9 @@ export default function MedicalServices() {
 
   const handleMedicineSubmit = async (e) => {
     e.preventDefault();
-    if (!user) {
-      toast.error("يرجى تسجيل الدخول أولاً لتتمكن من تقديم الطلب");
-      return;
-    }
 
     const { fullName, phone, address } = medicineForm;
 
-    if (!address || !address.trim()) {
-      toast.warning("برجاء إدخال العنوان 📍");
-      return;
-    }
 
     try {
       // 1. Save in Firestore orders collection exactly like a normal product order
@@ -375,47 +355,22 @@ export default function MedicalServices() {
       {activeTab === "medicine" && (
         <div className="medicine-section">
           <div className="medical-card-form">
-            <h2>نموذج طلب الأدوية</h2>
-            <p className="card-subtitle">أدخل بياناتك وسيتم تحويلك مباشرة للواتساب لإرسال تفاصيل الدواء أو صورة الروشتة</p>
+            <h2> لطلب علاج</h2>
+            <p className="card-subtitle">سيتم تحويلك مباشرة للواتساب لإرسال تفاصيل الدواء أو صورة الروشتة</p>
 
             <form onSubmit={handleMedicineSubmit} className="medical-form">
-              <div className="form-group">
-                <label>الاسم بالكامل</label>
-                <input
-                  type="text"
-                  name="fullName"
-                  placeholder="أدخل اسمك بالكامل"
-                  value={medicineForm.fullName}
-                  onChange={handleMedicineChange}
-                  required
-                />
-              </div>
+
 
               <div className="form-group">
                 <label>رقم الهاتف للتواصل</label>
                 <input
                   type="tel"
                   name="phone"
-                  placeholder="مثال: 01012345678"
                   value={medicineForm.phone}
                   onChange={handleMedicineChange}
-                  required
                 />
               </div>
 
-              <div className="form-group">
-                <label>العنوان بالتفصيل 📍</label>
-                <input
-                  type="text"
-                  name="address"
-                  placeholder="أدخل عنوانك بالتفصيل"
-                  value={medicineForm.address}
-                  onChange={handleMedicineChange}
-                  onInvalid={(e) => e.target.setCustomValidity("برجاء إدخال العنوان")}
-                  onInput={(e) => e.target.setCustomValidity("")}
-                  required
-                />
-              </div>
 
               <button type="submit" className="submit-btn primary-btn-green">
                 إرسال عبر واتساب 💬
@@ -454,10 +409,12 @@ export default function MedicalServices() {
                       <span className="info-text">{doctor.hours}</span>
                     </div>
 
-                    <div className="doctor-info-row" style={{ marginBottom: "15px" }}>
-                      <span className="info-icon">💵</span>
-                      <span className="info-text">قيمة الكشف: <strong>{doctor.fee}</strong></span>
-                    </div>
+                    {!HIDE_PRICES && (
+                      <div className="doctor-info-row" style={{ marginBottom: "15px" }}>
+                        <span className="info-icon">💵</span>
+                        <span className="info-text">قيمة الكشف: <strong>{doctor.fee}</strong></span>
+                      </div>
+                    )}
 
                     {/* Booking Button */}
                     <button
@@ -592,20 +549,22 @@ export default function MedicalServices() {
               )}
 
               {/* 💰 Price & Service Fee Breakdown */}
-              <div className="booking-summary-box">
-                <div className="summary-row">
-                  <span>قيمة الكشف:</span>
-                  <span>{selectedDoctor.fee}</span>
+              {!HIDE_PRICES && (
+                <div className="booking-summary-box">
+                  <div className="summary-row">
+                    <span>قيمة الكشف:</span>
+                    <span>{selectedDoctor.fee}</span>
+                  </div>
+                  <div className="summary-row">
+                    <span>رسوم الخدمة 🛎️:</span>
+                    <span>10 EGP</span>
+                  </div>
+                  <div className="summary-row total-row">
+                    <span>المجموع الإجمالي:</span>
+                    <span>{(parseInt(selectedDoctor.fee) || 0) + 10} EGP</span>
+                  </div>
                 </div>
-                <div className="summary-row">
-                  <span>رسوم الخدمة 🛎️:</span>
-                  <span>10 EGP</span>
-                </div>
-                <div className="summary-row total-row">
-                  <span>المجموع الإجمالي:</span>
-                  <span>{(parseInt(selectedDoctor.fee) || 0) + 10} EGP</span>
-                </div>
-              </div>
+              )}
 
               <div className="modal-actions" style={{ marginTop: "20px" }}>
                 <button type="submit" className="yes-btn" style={{ background: "#16a34a" }}>

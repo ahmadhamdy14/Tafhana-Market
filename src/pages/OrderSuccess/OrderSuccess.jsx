@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { getOrderById } from "../../services/orderService";
+import { HIDE_PRICES } from "../../constants/featureFlags";
 import "./OrderSuccess.css";
 
 const STATUS_LABELS = {
@@ -139,7 +140,7 @@ const OrderSuccess = () => {
                         return (
                           <span key={g} className="success-option-badge">
                             {g}: <strong>{v}</strong>
-                            {extra > 0 && (
+                            {!HIDE_PRICES && extra > 0 && (
                               <small style={{ marginRight: "4px", color: "#10b981", fontWeight: "700" }}>
                                 (+{extra} ج)
                               </small>
@@ -151,19 +152,23 @@ const OrderSuccess = () => {
                   )}
                   <span className="success-item-qty">x{item.qty}</span>
                 </div>
-                <span className="success-item-price">
-                  {(finalPrice * item.qty).toFixed(0)} EGP
-                </span>
+                {!HIDE_PRICES && (
+                  <span className="success-item-price">
+                    {(finalPrice * item.qty).toFixed(0)} EGP
+                  </span>
+                )}
               </div>
             );
           })}
         </div>
 
         {/* 💰 Total */}
-        <div className="success-total">
-          <span>الإجمالي</span>
-          <span className="success-total-amount">{order.totalPrice?.toFixed(0)} EGP</span>
-        </div>
+        {!HIDE_PRICES && (
+          <div className="success-total">
+            <span>الإجمالي</span>
+            <span className="success-total-amount">{order.totalPrice?.toFixed(0)} EGP</span>
+          </div>
+        )}
 
         <Link to="/store" className="success-back-btn">
           متابعة التسوق في المتجر 🛍️

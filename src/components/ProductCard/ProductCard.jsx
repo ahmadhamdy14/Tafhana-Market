@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { CartContext, calculateOptionsExtraPrice } from "../../context/CartContext";
 import { FavoritesContext } from "../../context/FavoritesContext";
+import { HIDE_PRICES } from "../../constants/featureFlags";
 import "./ProductCard.css";
 
 export default function ProductCard({
@@ -102,7 +103,7 @@ export default function ProductCard({
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
       setClicked(false);
-    }, 2000);
+    }, 800);
   };
 
   return (
@@ -120,7 +121,7 @@ export default function ProductCard({
       {/* 🖼 Product Image with discount badge overlay */}
       <div className="product-card-img-wrapper">
         <img src={product.image} alt={product.name} loading="lazy" />
-        {hasPrice && product.discount > 0 && discountAmountEGP > 0 && (
+        {!HIDE_PRICES && hasPrice && product.discount > 0 && discountAmountEGP > 0 && (
           <span className="discount-badge">وفر {discountAmountEGP} ج</span>
         )}
       </div>
@@ -143,7 +144,7 @@ export default function ProductCard({
         <p className="card-description">{product.description}</p>
 
         {/* 💰 Price Box */}
-        {hasPrice && (
+        {!HIDE_PRICES && hasPrice && (
           <div className="price-box">
             {product.discount > 0 && (
               <span className="old-price">{currentBasePrice.toFixed(0)} جنيه </span>
@@ -205,7 +206,7 @@ export default function ProductCard({
                             }
                           >
                             <span className="choice-pill-name">{choiceName}</span>
-                            {choicePrice > 0 && (
+                            {!HIDE_PRICES && choicePrice > 0 && (
                               <span className="choice-extra-badge">+{choicePrice} ج</span>
                             )}
                           </button>
