@@ -27,6 +27,19 @@ export const CATEGORIES = [
     borderHover: "#ef4444",
   },
   {
+    id: "mobiles",
+    slug: "mobiles",
+    name: "خدمات الدفع الإلكتروني",
+    nameEn: "Mobile & Recharge",
+    tagline: "شحن رصيد، فواتير، وكروت الغاز ، الكهرباء ، سحب وايداع ",
+    description: "خدمات شحن الرصيد الفوري، كروت الشحن، سداد فواتير المحمول والإنترنت لجميع الشبكات وكروت الغاز و الكهرباء.",
+    icon: "📱",
+    image: "/categories/mobiles.jpg",
+    accentColor: "#3b82f6",
+    themeGradient: "linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(37, 99, 235, 0.05) 100%)",
+    borderHover: "#3b82f6",
+  },
+  {
     id: "bakery",
     slug: "bakery",
     name: "مخبوزات",
@@ -141,21 +154,8 @@ export const CATEGORIES = [
     icon: "🎀",
     image: "/categories/accessories.jpg",
     accentColor: "#db2777",
-  },
-
-  {
-    id: "mobiles",
-    slug: "mobiles",
-    name: "خدمات الدفع الإلكتروني",
-    nameEn: "Mobile & Recharge",
-    tagline: "شحن رصيد، فواتير، وكروت الغاز و الكهرباء",
-    description: "خدمات شحن الرصيد الفوري، كروت الشحن، سداد فواتير المحمول والإنترنت لجميع الشبكات وكروت الغاز و الكهرباء.",
-    icon: "📱",
-    image: "/categories/mobiles.jpg",
-    accentColor: "#3b82f6",
-    themeGradient: "linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(37, 99, 235, 0.05) 100%)",
-    borderHover: "#3b82f6",
   }
+
 ];
 
 export const OFFICIAL_CATEGORY_NAMES = CATEGORIES.map((c) => c.name);
