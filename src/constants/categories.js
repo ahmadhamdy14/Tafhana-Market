@@ -145,7 +145,7 @@ export const CATEGORIES = [
 
   {
     id: "mobiles",
-    slug: "test",
+    slug: "mobiles",
     name: "خدمات الدفع الإلكتروني",
     nameEn: "Mobile & Recharge",
     tagline: "شحن رصيد، فواتير، وكروت الغاز و الكهرباء",
